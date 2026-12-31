@@ -1,3 +1,4 @@
+from fastapi import Query
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from database import get_connection
@@ -78,7 +79,9 @@ def delete_application(application_id: int):
 @app.get("/applications")
 def get_applications(
     status: str | None = None,
-    company: str | None = None
+    company: str | None = None,
+    limit: int = Query(10, ge=1, le=100),
+    offset: int = Query(0, ge=0)
 ):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -94,6 +97,8 @@ def get_applications(
             query += " AND company LIKE %s"
             params.append(f"%{company}%")
 
+        query += " ORDER BY id LIMIT %s OFFSET %s"
+        params.extend([limit, offset])
         cursor.execute(query, tuple(params))
         return cursor.fetchall()
     finally:
