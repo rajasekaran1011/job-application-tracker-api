@@ -20,18 +20,6 @@ def home():
     return {"message": "Job Tracker API is running"}
 
 
-@app.get("/applications")
-def get_applications():
-    conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
-    try:
-        cursor.execute("SELECT * FROM applications")
-        return cursor.fetchall()
-    finally:
-        cursor.close()
-        conn.close()
-
-
 @app.post("/applications", status_code=201)
 def add_application(application: Application):
     conn = get_connection()
