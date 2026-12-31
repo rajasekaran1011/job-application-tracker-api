@@ -76,17 +76,25 @@ def delete_application(application_id: int):
         conn.close()
 
 @app.get("/applications")
-def get_applications(status: str | None = None):
+def get_applications(
+    status: str | None = None,
+    company: str | None = None
+):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
     try:
+        query = "SELECT * FROM applications WHERE 1=1"
+        params = []
+
         if status:
-            cursor.execute(
-                "SELECT * FROM applications WHERE `status` = %s",
-                (status,)
-            )
-        else:
-            cursor.execute("SELECT * FROM applications")
+            query += " AND `status` = %s"
+            params.append(status)
+
+        if company:
+            query += " AND company LIKE %s"
+            params.append(f"%{company}%")
+
+        cursor.execute(query, tuple(params))
         return cursor.fetchall()
     finally:
         cursor.close()
